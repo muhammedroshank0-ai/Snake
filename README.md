@@ -1,0 +1,5 @@
+# Snake
+
+This is the classic snake game that you play in the browser. You control a snake on a small grid and try to eat the apples. Every apple gives you one point and makes the snake longer and a little faster. The game is over if the snake hits the wall or hits its own body. On a computer you move with the arrow keys or W, A, S, D. On a phone you swipe in the direction you want to go. Your best score is saved in the browser so it is still there when you come back.
+
+The snake is a list of squares on the grid. On every tick the game adds a new square in front of the head. If the snake ate an apple, it keeps the tail so the snake grows, and if not, it removes the last square so the snake only moves. The game checks the new head position against the walls and against the body to know when to stop. The whole project is one file, index.html, with no libraries, so you can just open it in a browser. I made this with help from Claude, an AI tool, and I read the code to understand how it works. Next I want to add a mode where the snake can pass through the walls.
