@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Snake</title>
+<style>
+body { margin: 0; background: #102a1c; color: white; font-family: Arial; text-align: center; touch-action: none; }
+h3 { margin: 12px 0 4px; }
+canvas { background: #0b1d13; border: 3px solid #2e7d4f; border-radius: 8px; max-width: 95%; touch-action: none; }
+#info { margin: 8px; font-size: 15px; }
+button { padding: 10px 22px; border: 0; border-radius: 20px; background: #ffd000; font-size: 16px; font-weight: bold; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<h3>&#128013; Snake</h3>
+<div id="info"></div>
+<canvas id="game" width="300" height="300"></canvas><br>
+<button id="btn" onclick="start()">Start</button>
+<p style="font-size:13px;color:#9bc;">Swipe or use arrow keys</p>
+
+<script>
+var cv = document.getElementById("game");
+var g = cv.getContext("2d");
+var size = 20;
+var cells = 15;
+
+var snake = [];
+var dir = { x: 1, y: 0 };
+var next = dir;
+var food = { x: 10, y: 7 };
+var score = 0;
+var best = 0;
+var speed = 150;
+var loop = null;
+var message = "Press Start";
+
+try { best = Number(localStorage.getItem("snakeBest")) || 0; } catch (e) {}
+
+function onSnake(x, y) {
+  for (var i = 0; i < snake.length; i++) {
+    if (snake[i].x == x && snake[i].y == y) return true;
+  }
+  return false;
+}
+
+function placeFood() {
+  do {
+    food = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };
+  } while (onSnake(food.x, food.y));
+}
+
+function start() {
+  snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
+  dir = { x: 1, y: 0 };
+  next = dir;
+  score = 0;
+  speed = 150;
+  message = "";
+  placeFood();
+  clearInterval(loop);
+  loop = setInterval(step, speed);
+  document.getElementById("btn").innerText = "Restart";
+  draw();
+}
+
+function step() {
+  dir = next;
+  var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+  if (head.x < 0 || head.y < 0 || head.x >= cells || head.y >= cells || onSnake(head.x, head.y)) {
+    gameOver();
+    return;
+  }
+
+  snake.unshift(head);
+  if (head.x == food.x && head.y == food.y) {
+    score++;
+    placeFood();
+    if (speed > 70) {
+      speed -= 5;
+      clearInterval(loop);
+      loop = setInterval(step, speed);
+    }
+  } else {
+    snake.pop();
+  }
+  draw();
+}
+
+function gameOver() {
+  clearInterval(loop);
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem("snakeBest", best); } catch (e) {}
+  }
+  message = "Game over!";
+  draw();
+}
+
+function turn(x, y) {
+  if (x == -dir.x && y == -dir.y) return;
+  next = { x: x, y: y };
+}
+
+function draw() {
+  g.clearRect(0, 0, 300, 300);
+
+  g.font = "18px Arial";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("\u{1F34E}", food.x * size + 10, food.y * size + 11);
+
+  for (var i = 0; i < snake.length; i++) {
+    g.fillStyle = i == 0 ? "#b6ff6a" : "#3fbf6b";
+    g.fillRect(snake[i].x * size + 1, snake[i].y * size + 1, size - 2, size - 2);
+  }
+
+  if (message != "") {
+    g.fillStyle = "rgba(0, 0, 0, 0.6)";
+    g.fillRect(0, 110, 300, 80);
+    g.fillStyle = "white";
+    g.font = "bold 26px Arial";
+    g.fillText(message, 150, 150);
+  }
+  document.getElementById("info").innerText = "Score: " + score + "   Best: " + best;
+}
+
+document.addEventListener("keydown", function (e) {
+  if (e.key == "ArrowUp" || e.key == "w") turn(0, -1);
+  if (e.key == "ArrowDown" || e.key == "s") turn(0, 1);
+  if (e.key == "ArrowLeft" || e.key == "a") turn(-1, 0);
+  if (e.key == "ArrowRight" || e.key == "d") turn(1, 0);
+});
+
+var sx = 0;
+var sy = 0;
+document.addEventListener("touchstart", function (e) {
+  sx = e.touches[0].clientX;
+  sy = e.touches[0].clientY;
+});
+document.addEventListener("touchend", function (e) {
+  var dx = e.changedTouches[0].clientX - sx;
+  var dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+  if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
+  else turn(0, dy > 0 ? 1 : -1);
+});
+
+draw();
+</script>
+</body>
+</html>
